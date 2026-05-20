@@ -1,0 +1,57 @@
+---
+title: "Corrigés documentés des exercices et TP — Initiation au langage R"
+author: "Vital KIBANGU"
+output:
+  html_document:
+    toc: true
+    toc_depth: 3
+    toc_float: true
+    number_sections: true
+    theme: readable
+    highlight: tango
+---
+
+# Contexte pédagogique
+Cette section présente des corrigés détaillés destinés à expliciter les choix méthodologiques, les résultats attendus et leur interprétation statistique.
+
+# Configuration initiale
+```{r setup, message=FALSE, warning=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+packages <- c("dplyr", "ggplot2", "FactoMineR", "factoextra")
+missing <- packages[!vapply(packages, requireNamespace, logical(1), quietly = TRUE)]
+if (length(missing) > 0) stop(sprintf("Packages manquants : %s", paste(missing, collapse = ", ")))
+invisible(lapply(packages, library, character.only = TRUE))
+set.seed(123)
+```
+
+# Exercice 1 {#exercice-1}
+## Objectif
+L’objectif est de produire une synthèse descriptive par groupe.
+
+```{r}
+data(iris)
+resume <- iris |>
+  dplyr::group_by(Species) |>
+  dplyr::summarise(across(where(is.numeric), list(moy = mean, sd = sd), .names = "{.col}_{.fn}"))
+resume
+```
+
+L’interprétation statistique est de comparer les moyennes et dispersions par espèce en identifiant les variables les plus discriminantes.
+
+# TP final
+## ACP
+```{r}
+acp <- FactoMineR::PCA(iris[, 1:4], graph = FALSE)
+acp$eig
+factoextra::fviz_pca_ind(acp, habillage = iris$Species)
+```
+
+Le point de vigilance porte sur la standardisation des variables avant ACP et sur la part d’inertie expliquée par les deux premiers axes.
+
+# Bonnes pratiques
+- Documenter chaque transformation.
+- Vérifier la reproductibilité.
+- Isoler clairement les hypothèses.
+
+# Conclusion pédagogique
+Le corrigé fournit un cadre de référence pour l’animation des séances et l’évaluation des livrables.
