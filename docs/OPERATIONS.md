@@ -19,3 +19,7 @@ For 11g to 19c migrations, validate deprecated features, invalid objects, DBMS_J
 ## Security
 
 Prefer Oracle Wallet, AWX credentials, or environment-injected secrets. Do not commit passwords. Review generated grants before replaying them on the target.
+
+## End-to-end refresh runbook
+
+For the complete Git, AWX, deployment, execution, validation, rollback, archive, and purge procedure for a PROD to non-PROD refresh, see `docs/RUNBOOK_REFRESH_PROD_TO_NONPROD.md`.

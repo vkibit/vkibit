@@ -95,7 +95,7 @@ Supporting reports and artifacts include:
 
 Use `ansible/playbooks/oracle_expimp_pipeline.yml` as the AWX job template entry point. Generate `config/migration.env` from `ansible/templates/migration.env.j2` using AWX survey variables and credentials.
 
-See `docs/AWX_SURVEY.md`, `docs/OPERATIONS.md`, and `docs/PRODUCTION_CHECKUP.md` for operational and production go/no-go details.
+See `docs/AWX_SURVEY.md`, `docs/OPERATIONS.md`, `docs/PRODUCTION_CHECKUP.md`, and `docs/RUNBOOK_REFRESH_PROD_TO_NONPROD.md` for operational, deployment, AWX, and production go/no-go details.
 
 ## Safety notes
 
