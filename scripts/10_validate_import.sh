@@ -12,14 +12,17 @@ report="${REPORT_DIR}/import_validation.md"
     echo "Import log: ${log}"
     echo
     echo "## Oracle messages"
-    grep -E 'ORA-|UDE-|IMP-' "${log}" || true
+    awk '/ORA-|UDE-|IMP-/{print}' "${log}" || true
   else
     echo "Import log missing: ${log}"
   fi
 } > "${report}"
-if [[ -f "${log}" ]] && grep -E 'ORA-39083|ORA-31684' "${log}" >/dev/null 2>&1; then
-  warn "Import completed with non-blocking object creation warnings; review ${report}"
-elif [[ -f "${log}" ]] && grep -E 'ORA-|UDE-|IMP-' "${log}" >/dev/null 2>&1; then
+require_file_nonempty "${log}"
+if ! grep -E 'successfully completed|termin(e|é) avec succ' "${log}" >/dev/null 2>&1; then
+  fail "Import log does not contain a success marker: ${log}"
+fi
+if grep -E 'ORA-|UDE-|IMP-' "${log}" >/dev/null 2>&1; then
   warn "Import log contains Oracle messages; review ${report}"
 fi
 write_status "IMPORT_VALIDATED"
+mark_stage_done "10_validate_import"

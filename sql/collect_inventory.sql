@@ -1,6 +1,6 @@
 -- Collect Oracle schema inventory for export/import comparison.
 -- Args: 1=schema CSV, 2=row count mode FAST|BALANCED|FULL, 3=critical table CSV OWNER.TABLE
-set pagesize 0 linesize 32767 trimspool on feedback off verify off heading off echo off termout on
+set pagesize 0 linesize 32767 trimspool on feedback off verify off heading off echo off termout on serveroutput on size unlimited
 whenever sqlerror exit sql.sqlcode
 
 define schema_csv='&1'
@@ -69,6 +69,39 @@ with schemas as (
 select 'ROW_COUNT|'||owner||'|'||table_name||'|'||nvl(to_char(num_rows),'UNKNOWN')||'|STATS|'||nvl(to_char(last_analyzed,'YYYY-MM-DD HH24:MI:SS'),'NEVER')
 from dba_tables join schemas using(owner)
 order by owner, table_name;
+
+
+prompt ROW_COUNT_MODE|&&row_count_mode
+
+declare
+  l_count number;
+  l_sql varchar2(4000);
+  l_mode varchar2(30) := upper('&&row_count_mode');
+  l_critical varchar2(32767) := upper('&&critical_tables');
+  function is_critical(p_owner varchar2, p_name varchar2) return boolean is
+  begin
+    return instr(',' || l_critical || ',', ',' || upper(p_owner) || '.' || upper(p_name) || ',') > 0;
+  end;
+begin
+  if l_mode in ('FULL','BALANCED') then
+    for r in (
+      with schemas as (
+        select trim(regexp_substr(upper('&&schema_csv'), '[^,]+', 1, level)) owner
+        from dual connect by regexp_substr(upper('&&schema_csv'), '[^,]+', 1, level) is not null
+      )
+      select owner, table_name from dba_tables join schemas using(owner)
+      where nested = 'NO'
+      order by owner, table_name
+    ) loop
+      if l_mode = 'FULL' or is_critical(r.owner, r.table_name) then
+        l_sql := 'select count(*) from "' || r.owner || '"."' || r.table_name || '"';
+        execute immediate l_sql into l_count;
+        dbms_output.put_line('ROW_COUNT_REAL|' || r.owner || '|' || r.table_name || '|' || l_count);
+      end if;
+    end loop;
+  end if;
+end;
+/
 
 with schemas as (
   select trim(regexp_substr(upper('&&schema_csv'), '[^,]+', 1, level)) owner

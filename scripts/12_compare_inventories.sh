@@ -22,7 +22,7 @@ report="${REPORT_DIR}/comparison_report.md"
   echo "## Row count differences"
   echo
   echo '```diff'
-  diff -u <(grep '^ROW_COUNT|' "${source}" | sort) <(grep '^ROW_COUNT|' "${target}" | sort) || true
+  diff -u <(grep -E '^(ROW_COUNT|ROW_COUNT_REAL|MV_ROW_COUNT)\|' "${source}" | sort) <(grep -E '^(ROW_COUNT|ROW_COUNT_REAL|MV_ROW_COUNT)\|' "${target}" | sort) || true
   echo '```'
   echo
   echo "## Roles and privileges differences"

@@ -5,7 +5,7 @@ require_config "${1:-}"
 write_status "REPORT_RUNNING"
 final="${REPORT_DIR}/final_export_transfer_import_report.md"
 status="SUCCESS"
-if [[ -f "${REPORT_DIR}/comparison_report.md" ]] && grep -E '^[-+](OBJECT_COUNT|ROW_COUNT|ROLE_GRANT|SYS_PRIV|TAB_PRIV|INVALID_OBJECT)\|' "${REPORT_DIR}/comparison_report.md" >/dev/null 2>&1; then
+if [[ -f "${REPORT_DIR}/comparison_report.md" ]] && grep -E '^[-+](OBJECT_COUNT|ROW_COUNT|ROW_COUNT_REAL|MV_ROW_COUNT|ROLE_GRANT|SYS_PRIV|TAB_PRIV|INVALID_OBJECT)\|' "${REPORT_DIR}/comparison_report.md" >/dev/null 2>&1; then
   status="SUCCESS_WITH_WARNINGS"
 fi
 {

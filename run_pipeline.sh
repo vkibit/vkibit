@@ -3,6 +3,10 @@ set -euo pipefail
 
 CFG="${1:-config/migration.env}"
 ROOT="$(cd "$(dirname "$0")" && pwd)"
+. "${ROOT}/scripts/lib/common.sh"
+require_config "${CFG}"
+acquire_lock
+write_status "PIPELINE_STARTED"
 
 steps=(
   "01_check_prereqs.sh"
@@ -24,3 +28,4 @@ for step in "${steps[@]}"; do
   echo "========== ${step} =========="
   "${ROOT}/scripts/${step}" "${CFG}"
 done
+write_status "PIPELINE_FINISHED"

@@ -26,6 +26,7 @@ The pipeline automates:
 - GitLab-based versioning.
 - Ansible/AWX orchestration.
 - Transfer by `scp`, `sftp`, `rsync`, or shared filesystem.
+- Production guardrails: strict configuration validation, change ticket enforcement, least-privilege connection defaults, artifact overwrite protection, private artifact permissions, and per-migration locking.
 
 ## Repository layout
 
@@ -94,11 +95,12 @@ Supporting reports and artifacts include:
 
 Use `ansible/playbooks/oracle_expimp_pipeline.yml` as the AWX job template entry point. Generate `config/migration.env` from `ansible/templates/migration.env.j2` using AWX survey variables and credentials.
 
-See `docs/AWX_SURVEY.md` and `docs/OPERATIONS.md` for operational details.
+See `docs/AWX_SURVEY.md`, `docs/OPERATIONS.md`, and `docs/PRODUCTION_CHECKUP.md` for operational and production go/no-go details.
 
 ## Safety notes
 
 - Do not commit passwords or clear-text secrets.
+- Keep `STRICT_MODE=true`, provide `CHANGE_TICKET`, and avoid SYSDBA connections unless a break-glass procedure explicitly sets `ALLOW_SYSDBA_CONNECT=true`.
 - Review generated target preparation recommendations before applying privileged changes.
 - For Oracle 11g to 19c migrations, validate invalid objects, deprecated features, NLS/charset compatibility, scheduler jobs, and application grants.
 - `COMPRESSION=ALL` may require Oracle Advanced Compression licensing; use `METADATA_ONLY` unless your licensing permits data compression.
