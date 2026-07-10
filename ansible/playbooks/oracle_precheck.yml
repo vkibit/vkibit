@@ -1,0 +1,13 @@
+---
+- name: Oracle pipeline precheck
+  hosts: localhost
+  gather_facts: false
+  vars:
+    pipeline_root: "{{ lookup('env', 'PWD') }}"
+    pipeline_config: "{{ pipeline_root }}/config/migration.env"
+  tasks:
+    - name: Run precheck only
+      ansible.builtin.command: "{{ pipeline_root }}/scripts/01_check_prereqs.sh {{ pipeline_config }}"
+      args:
+        chdir: "{{ pipeline_root }}"
+      changed_when: false
